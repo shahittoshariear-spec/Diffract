@@ -1,0 +1,7 @@
+/target
+/dist
+/diffract.exe
+/setup.exe
+*.part
+*.dfmeta.json
+.DS_Store

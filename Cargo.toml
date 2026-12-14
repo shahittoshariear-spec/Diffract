@@ -1,0 +1,73 @@
+[package]
+name = "diffract"
+version = "0.1.0"
+edition = "2024"
+description = "Diffract — a fast, fluid download manager for Windows (Rust + Iced)"
+license = "MIT"
+build = "build.rs"
+
+[dependencies]
+iced = { version = "0.14", default-features = false, features = [
+    "advanced",
+    "tokio",
+    "canvas",
+    "image",
+    "svg",
+    "wgpu",
+    "tiny-skia",
+    "thread-pool",
+    "crisp",
+    "web-colors",
+] }
+tokio = { version = "1", features = ["full"] }
+reqwest = { version = "0.12", default-features = false, features = [
+    "rustls-tls",
+    "stream",
+    "http2",
+    "charset",
+] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std", "alloc"] }
+url = "2"
+percent-encoding = "2"
+futures-util = { version = "0.3", default-features = false, features = ["std", "async-await"] }
+sha1 = "0.10"
+sha2 = "0.10"
+md-5 = "0.10"
+aes = "0.8"
+cbc = "0.1"
+arboard = "3"
+notify-rust = "4"
+rfd = "0.15"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.58", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_System_Console",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_System_Registry",
+    "Win32_System_Threading",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_HiDpi",
+] }
+
+[build-dependencies]
+winresource = "0.1"
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+opt-level = 3

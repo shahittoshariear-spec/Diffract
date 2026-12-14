@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Diffract Capture",
+  "version": "1.0.0",
+  "description": "Send browser downloads to Diffract via its localhost bridge (127.0.0.1:32145).",
+  "permissions": ["downloads", "cookies", "contextMenus"],
+  "host_permissions": ["<all_urls>", "http://127.0.0.1:32145/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Diffract Capture — active when the Diffract bridge is reachable"
+  }
+}
