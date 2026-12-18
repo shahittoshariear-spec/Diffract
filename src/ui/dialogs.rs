@@ -2059,7 +2059,7 @@ fn settings_interface<'a>(app: &'a App, c: Colors) -> Element<'a, Message> {
         let label_s = match col {
             "progress" => "Progress",
             "size" => "Size",
-            "downloaded" => "Downloaded",
+            "downloaded" => "Done / Total",
             "speed" => "Speed",
             "eta" => "Time left",
             "status" => "Status",

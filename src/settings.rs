@@ -369,6 +369,15 @@ mod tests {
         assert_eq!(lower.theme, ThemeMode::Light);
         let legacy: Settings = serde_json::from_str(r#"{"theme":"Light"}"#).unwrap();
         assert_eq!(legacy.theme, ThemeMode::Light);
+        // Legacy default column set migrates to Done/Total + Time left.
+        let mut cols: Settings =
+            serde_json::from_str(r#"{"visible_columns":"name,progress,size,speed,status"}"#)
+                .unwrap();
+        cols.normalize();
+        assert_eq!(
+            cols.visible_columns,
+            "name,progress,downloaded,speed,eta,status"
+        );
     }
 }
 
@@ -569,7 +578,7 @@ impl Default for Settings {
             window_height: 740.0,
             zoom: 1.0,
             reduce_motion: false,
-            visible_columns: "name,progress,size,speed,status".to_string(),
+            visible_columns: "name,progress,downloaded,speed,eta,status".to_string(),
             group_by_category: false,
             animations: true,
 
@@ -658,6 +667,11 @@ impl Settings {
         }
         if self.max_connections == 0 {
             self.max_connections = 8;
+        }
+        // Migrate the legacy default column set: show Done / Total and
+        // Time left instead of the old Size column.
+        if self.visible_columns.trim() == "name,progress,size,speed,status" {
+            self.visible_columns = "name,progress,downloaded,speed,eta,status".to_string();
         }
     }
 

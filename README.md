@@ -105,7 +105,7 @@ dependencies; `ffmpeg.exe` is used opportunistically for the media
 converters when found (PATH, next to `diffract.exe`, or FDM's bundled
 copy).
 
-**Installer (v0.1):** `setup.exe` installs per-user to
+**Installer (v0.1.1):** `setup.exe` installs per-user to
 `%LOCALAPPDATA%\Programs\Diffract\diffract.exe` (no admin rights),
 creates Desktop + Start Menu shortcuts, registers magnet/.torrent
 associations, adds an HKCU uninstall entry (Uninstall via Settings ▸
@@ -414,7 +414,12 @@ slim themed rails everywhere; list headers align with row cells and use plain cl
 (no full-width hover pill), column widths/row heights scale with
 zoom + font size so headers and status pills never clip, rows use
 rounded progress pills and tinted status pills with long text
-ellipsized, and the empty state was redesigned; toasts moved to the
+ellipsized, and the empty state was redesigned. Rows no longer repeat
+the speed under the filename; the right side shows Progress, Done /
+Total, Speed, Time left and Status plus an inline pause/resume (or
+open) button. Detail-panel values are single-line/ellipsized so long
+URLs/magnets never overflow into the neighbouring column, and row
+content is vertically centred inside its highlight bar; toasts moved to the
 bottom-right with typed icons; the status-bar speed-limit chip opens a
 live Speed limiter dialog (download/upload presets, custom rates); the
 search box has a clear button and `Ctrl+F` focus, `Ctrl+,` opens

@@ -659,22 +659,77 @@ fn ui_scale() -> f32 {
     (crate::theme::zoom() * crate::theme::font_scale()).clamp(0.7, 2.6)
 }
 
-fn col_width(key: &str, scale: f32) -> Length {
+fn col_base_width(key: &str) -> f32 {
     match key {
-        // Name is Fill and gets the full remaining width; the fixed
-        // columns were trimmed so Name stays comfortably wide.
-        "name" => Length::Fill,
-        "progress" => Length::Fixed(118.0 * scale),
-        "size" => Length::Fixed(82.0 * scale),
-        "downloaded" => Length::Fixed(100.0 * scale),
-        "speed" => Length::Fixed(96.0 * scale),
-        "eta" => Length::Fixed(84.0 * scale),
-        "status" => Length::Fixed(112.0 * scale),
-        "added" => Length::Fixed(128.0 * scale),
-        "category" => Length::Fixed(112.0 * scale),
-        "tags" => Length::Fixed(150.0 * scale),
-        _ => Length::Fixed(100.0 * scale),
+        "name" => 0.0,
+        "progress" => 116.0,
+        "size" => 82.0,
+        "downloaded" => 144.0,
+        "speed" => 92.0,
+        "eta" => 76.0,
+        "status" => 112.0,
+        "added" => 128.0,
+        "category" => 112.0,
+        "tags" => 150.0,
+        _ => 100.0,
     }
+}
+
+fn col_width(key: &str, scale: f32) -> Length {
+    // Name is Fill and gets the full remaining width; the fixed columns
+    // were trimmed so Name stays comfortably wide.
+    if key == "name" {
+        Length::Fill
+    } else {
+        Length::Fixed(col_base_width(key) * scale)
+    }
+}
+
+fn row_action_width(scale: f32) -> f32 {
+    30.0 * scale.clamp(0.9, 1.5)
+}
+
+/// Visible columns for the current window width. If the selected columns
+/// would squeeze the Name column below a readable width (small windows),
+/// lower-priority columns are hidden automatically; explicit ordering/
+/// selection from Settings is otherwise respected.
+fn layout_columns(app: &App) -> Vec<&'static str> {
+    let scale = ui_scale();
+    let mut cols = app.settings.visible_column_set();
+    let side = match app.sidebar_mode() {
+        1 => 56.0 + 7.0,
+        2 => app.settings.sidebar_width.clamp(150.0, 360.0) + 7.0,
+        _ => 0.0,
+    };
+    let avail = (app.window_size.0 - side - 16.0).max(220.0);
+    let action = row_action_width(scale) + 4.0;
+    let fixed_sum = |cols: &[&'static str]| -> f32 {
+        cols.iter()
+            .filter(|k| **k != "name")
+            .map(|k| col_base_width(k) * scale)
+            .sum::<f32>()
+            + cols.len() as f32 * 4.0
+            + action
+            + 22.0
+    };
+    const DROP: [&str; 7] = [
+        "tags",
+        "category",
+        "added",
+        "size",
+        "eta",
+        "downloaded",
+        "speed",
+    ];
+    while cols.len() > 3 && avail - fixed_sum(&cols) < 120.0 * scale {
+        match DROP.iter().find_map(|d| cols.iter().position(|c| c == d)) {
+            Some(pos) => {
+                cols.remove(pos);
+            }
+            None => break,
+        }
+    }
+    cols
 }
 
 fn col_label(key: &str) -> &'static str {
@@ -682,7 +737,7 @@ fn col_label(key: &str) -> &'static str {
         "name" => "Name",
         "progress" => "Progress",
         "size" => "Size",
-        "downloaded" => "Downloaded",
+        "downloaded" => "Done / Total",
         "speed" => "Speed",
         "eta" => "Time left",
         "status" => "Status",
@@ -716,7 +771,7 @@ fn list_header<'a>(app: &'a App, c: Colors) -> Element<'a, Message> {
     let scale = ui_scale();
     let mut cells: Vec<Element<'a, Message>> = Vec::new();
     cells.push(Space::new().width(3.0).into());
-    for key in app.settings.visible_column_set() {
+    for key in layout_columns(app) {
         let field = col_field(key);
         let sorted = field.is_some() && app.sort_field == field.unwrap();
         let arrow = if sorted {
@@ -740,6 +795,7 @@ fn list_header<'a>(app: &'a App, c: Colors) -> Element<'a, Message> {
         };
         cells.push(el);
     }
+    cells.push(Space::new().width(row_action_width(scale)).into());
     container(column![
         row(cells)
             .spacing(4)
@@ -794,6 +850,39 @@ fn file_badge<'a>(item: &'a DownloadItem, _c: Colors, scale: f32) -> Element<'a,
             ..Default::default()
         })
         .into()
+}
+
+/// Inline pause/resume (or open, for finished downloads) button at the
+/// right edge of every row, FDM-style.
+fn row_action_button<'a>(item: &'a DownloadItem, c: Colors, scale: f32) -> Element<'a, Message> {
+    let (ic, action, color) = match item.status {
+        DlStatus::Downloading | DlStatus::Probing | DlStatus::Checking | DlStatus::Seeding => {
+            ("pause", ContextAction::Pause, c.text_dim)
+        }
+        DlStatus::Paused | DlStatus::Queued | DlStatus::Failed => {
+            ("play", ContextAction::Resume, c.accent)
+        }
+        DlStatus::Completed => ("external", ContextAction::Open, c.text_dim),
+    };
+    let sz = (15.0 * scale).clamp(14.0, 20.0);
+    let pad = (5.0 * scale).clamp(4.0, 7.0);
+    container(
+        button(icon(ic, sz, color))
+            .on_press(Message::ItemAction(item.id.clone(), action))
+            .style(move |_t: &iced::Theme, status: button::Status| {
+                let mut s = btn_style(c, BtnVariant::Icon)(_t, status);
+                s.border = iced::Border {
+                    color: alpha(c.text, 0.14),
+                    width: 1.0,
+                    radius: 999.0.into(),
+                };
+                s
+            })
+            .padding([pad, pad]),
+    )
+    .width(Length::Fixed(row_action_width(scale)))
+    .align_x(Alignment::Center)
+    .into()
 }
 
 fn status_color(c: Colors, item: &DownloadItem) -> Color {
@@ -914,13 +1003,11 @@ fn download_row<'a>(app: &'a App, item: &'a DownloadItem, c: Colors) -> Element<
         DlStatus::Probing => "Probing server…".to_string(),
         DlStatus::Downloading => {
             if item.peers > 0 {
-                format!(
-                    "{} · {} peers",
-                    util::format_speed(item.display_speed),
-                    item.peers
-                )
+                format!("{} peers", item.peers)
+            } else if let Some(host) = util::url_host(&item.url) {
+                host
             } else {
-                util::format_speed(item.display_speed)
+                "Downloading".to_string()
             }
         }
     };
@@ -942,7 +1029,7 @@ fn download_row<'a>(app: &'a App, item: &'a DownloadItem, c: Colors) -> Element<
             .width(3.0)
             .into(),
     );
-    for key in app.settings.visible_column_set() {
+    for key in layout_columns(app) {
         let el: Element<'a, Message> = match key {
             "name" => row![
                 file_badge(item, c, scale),
@@ -973,9 +1060,25 @@ fn download_row<'a>(app: &'a App, item: &'a DownloadItem, c: Colors) -> Element<
             ))
             .width(col_width(key, scale))
             .into(),
-            "downloaded" => container(txt(util::format_bytes(item.downloaded), 12.5, c.text_dim))
+            "downloaded" => {
+                let done = util::format_bytes(item.downloaded);
+                let total = if item.total_size > 0 {
+                    util::format_bytes(item.total_size)
+                } else {
+                    "—".to_string()
+                };
+                container(txt(
+                    format!("{done} / {total}"),
+                    12.2,
+                    if item.status == DlStatus::Completed {
+                        c.success
+                    } else {
+                        c.text_dim
+                    },
+                ))
                 .width(col_width(key, scale))
-                .into(),
+                .into()
+            }
             "speed" => container(txt(
                 if item.status.is_active() {
                     util::format_speed(item.display_speed)
@@ -1064,6 +1167,7 @@ fn download_row<'a>(app: &'a App, item: &'a DownloadItem, c: Colors) -> Element<
         };
         cells.push(el);
     }
+    cells.push(row_action_button(item, c, scale));
     let row_h = (if app.settings.compact_view {
         34.0
     } else {
@@ -1085,6 +1189,7 @@ fn download_row<'a>(app: &'a App, item: &'a DownloadItem, c: Colors) -> Element<
     container(
         mouse_area(
             container(row(cells).spacing(4).align_y(Alignment::Center))
+                .align_y(Alignment::Center)
                 .height(row_h)
                 .padding(iced::Padding {
                     top: 2.0,
@@ -1278,9 +1383,18 @@ fn main_column<'a>(app: &'a App, c: Colors) -> Element<'a, Message> {
 // ------------------------------------------------------------------ bottom panel
 
 fn def_row<'a>(label_s: &str, value: impl Into<String>, c: Colors) -> Element<'a, Message> {
+    let scale = ui_scale();
+    // Detail values are single-line and clipped inside their own column:
+    // long URLs/magnets used to wrap across the neighbouring column and
+    // overlap the rows below. Full values remain in Resources / Log / Copy.
+    let raw = value.into();
+    let max_chars = (46.0 / scale).max(18.0) as usize;
+    let shown = util::ellipsize(&raw, max_chars);
     row![
-        container(txt(label_s.to_string(), 12.0, c.text_faint)).width(132.0),
-        txt(value.into(), 12.5, c.text),
+        container(txt(label_s.to_string(), 12.0, c.text_faint)).width(Length::Fixed(104.0 * scale)),
+        container(txt(shown, 12.5, c.text))
+            .width(Length::Fill)
+            .clip(true),
     ]
     .spacing(10)
     .align_y(Alignment::Center)

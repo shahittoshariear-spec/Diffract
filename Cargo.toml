@@ -1,6 +1,6 @@
 [package]
 name = "diffract"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 description = "Diffract — a fast, fluid download manager for Windows (Rust + Iced)"
 license = "MIT"

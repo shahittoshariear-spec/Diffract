@@ -11,15 +11,15 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Diffract Setup")]
 [assembly: AssemblyProduct("Diffract")]
-[assembly: AssemblyDescription("Diffract 0.1.0 installer")]
+[assembly: AssemblyDescription("Diffract 0.1.1 installer")]
 [assembly: AssemblyCompany("Diffract")]
-[assembly: AssemblyVersion("0.1.0.0")]
-[assembly: AssemblyFileVersion("0.1.0.0")]
+[assembly: AssemblyVersion("0.1.1.0")]
+[assembly: AssemblyFileVersion("0.1.1.0")]
 
 static class Program
 {
     const string AppName = "Diffract";
-    const string AppVersion = "0.1.0";
+    const string AppVersion = "0.1.1";
     static readonly string DefaultDir = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         Path.Combine("Programs", "Diffract"));
@@ -226,7 +226,7 @@ class SetupForm : Form
 
     public SetupForm()
     {
-        Text = "Diffract 0.1.0 Setup";
+        Text = "Diffract 0.1.1 Setup";
         Font = new Font("Segoe UI", 9F);
         ClientSize = new Size(540, 350);
         StartPosition = FormStartPosition.CenterScreen;
@@ -236,7 +236,7 @@ class SetupForm : Form
         BackColor = Color.FromArgb(248, 249, 252);
 
         Label title = new Label();
-        title.Text = "Diffract 0.1.0 Setup";
+        title.Text = "Diffract 0.1.1 Setup";
         title.Font = new Font("Segoe UI", 17F, FontStyle.Bold);
         title.ForeColor = Color.FromArgb(15, 22, 36);
         title.AutoSize = true;
@@ -349,7 +349,7 @@ class SetupForm : Form
         {
             Program.Install(dir, chkDesktop.Checked, chkStart.Checked, chkAssoc.Checked, chkLaunch.Checked);
             statusLabel.Text = "Installed.";
-            MessageBox.Show(this, "Diffract 0.1.0 has been installed to:\n" + dir,
+            MessageBox.Show(this, "Diffract 0.1.1 has been installed to:\n" + dir,
                 "Diffract Setup", MessageBoxButtons.OK, MessageBoxIcon.Information);
             Close();
         }
