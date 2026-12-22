@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diffract for Helium</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="hero">
+    <img src="icons/icon48.png" alt="" class="logo">
+    <div>
+      <h1>Diffract</h1>
+      <p class="sub">Large-download capture for Helium</p>
+    </div>
+  </header>
+
+  <div class="status-row">
+    <span id="dot" class="dot"></span>
+    <span id="bridgeStatus">Checking Diffract…</span>
+  </div>
+
+  <section class="card">
+    <label class="toggle-row">
+      <input type="checkbox" id="enabled">
+      <span>
+        <strong>Auto-capture large downloads</strong>
+        <small>When a download reaches the threshold, cancel it in Helium and download it with Diffract.</small>
+      </span>
+    </label>
+
+    <div class="threshold-row">
+      <span class="field-label">Capture at least</span>
+      <div class="threshold-inputs">
+        <input type="number" id="thresholdValue" min="0" step="0.1" inputmode="decimal">
+        <select id="thresholdUnit">
+          <option value="GB">GB</option>
+          <option value="MB">MB</option>
+        </select>
+      </div>
+    </div>
+    <p id="summary" class="summary">Downloads of 1 GB or larger will open in Diffract.</p>
+
+    <label class="toggle-row compact">
+      <input type="checkbox" id="autoStart">
+      <span>
+        <strong>Start automatically in Diffract</strong>
+        <small>Off = add it to Diffract's list paused/queued.</small>
+      </span>
+    </label>
+  </section>
+
+  <section class="card">
+    <label class="field-label" for="bridgeUrl">Diffract bridge URL</label>
+    <input type="text" id="bridgeUrl" placeholder="http://127.0.0.1:32145" spellcheck="false">
+    <div class="actions">
+      <button id="testBtn" type="button" class="btn ghost">Test connection</button>
+      <span id="saved" class="saved">Saved</span>
+    </div>
+  </section>
+
+  <section id="lastCard" class="card last-card hidden">
+    <span class="field-label">Last captured</span>
+    <div id="lastCapture" class="last-text"></div>
+  </section>
+
+  <footer class="foot">
+    Right-click any link → <strong>Download with Diffract…</strong>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

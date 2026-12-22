@@ -62,49 +62,51 @@ pub fn mix(a: Color, b: Color, t: f32) -> Color {
 impl Colors {
     pub fn dark() -> Self {
         Colors {
-            bg: c(0x0B, 0x0E, 0x14, 1.0),
-            panel: c(0x12, 0x16, 0x20, 0.92),
-            panel_raised: c(0x1A, 0x21, 0x2E, 0.97),
-            panel_hover: c(0x21, 0x2A, 0x3A, 1.0),
-            border: c(0xFF, 0xFF, 0xFF, 0.10),
-            border_strong: c(0x3B, 0x82, 0xF6, 0.45),
-            text: c(0xF2, 0xF5, 0xFA, 1.0),
+            // Cleaner graphite-navy surfaces with a brighter blue accent
+            // and improved separation between list rows, panels and chrome.
+            bg: c(0x0C, 0x11, 0x18, 1.0),
+            panel: c(0x14, 0x1B, 0x26, 0.96),
+            panel_raised: c(0x1C, 0x25, 0x34, 0.98),
+            panel_hover: c(0x25, 0x31, 0x43, 1.0),
+            border: c(0xFF, 0xFF, 0xFF, 0.11),
+            border_strong: c(0x4C, 0x8D, 0xFF, 0.58),
+            text: c(0xF4, 0xF7, 0xFC, 1.0),
             // Dim/faint steps chosen for >=4.5:1 contrast on the dark
             // surfaces above (the old #667285 faint tier was ~3:1 and
             // read as blurry grey-on-black at small sizes).
-            text_dim: c(0xB4, 0xBF, 0xD1, 1.0),
-            text_faint: c(0x93, 0xA1, 0xB5, 1.0),
-            accent: c(0x3B, 0x82, 0xF6, 1.0),
+            text_dim: c(0xBC, 0xC8, 0xDA, 1.0),
+            text_faint: c(0x93, 0xA3, 0xB9, 1.0),
+            accent: c(0x4C, 0x8D, 0xFF, 1.0),
             accent2: c(0x8B, 0x5C, 0xF6, 1.0),
-            accent_soft: c(0x3B, 0x82, 0xF6, 0.16),
-            success: c(0x34, 0xD3, 0x99, 1.0),
-            warn: c(0xFB, 0xBF, 0x24, 1.0),
-            danger: c(0xF8, 0x71, 0x71, 1.0),
-            selected: c(0x3B, 0x82, 0xF6, 0.18),
-            input_bg: c(0x0A, 0x0D, 0x13, 0.85),
-            overlay: c(0x05, 0x07, 0x0B, 0.62),
+            accent_soft: c(0x4C, 0x8D, 0xFF, 0.18),
+            success: c(0x34, 0xD3, 0x9E, 1.0),
+            warn: c(0xF7, 0xBC, 0x3F, 1.0),
+            danger: c(0xFA, 0x7A, 0x7A, 1.0),
+            selected: c(0x4C, 0x8D, 0xFF, 0.20),
+            input_bg: c(0x09, 0x0D, 0x13, 0.92),
+            overlay: c(0x04, 0x07, 0x0B, 0.66),
         }
     }
     pub fn light() -> Self {
         Colors {
-            bg: c(0xEE, 0xF1, 0xF6, 1.0),
-            panel: c(0xFF, 0xFF, 0xFF, 0.92),
-            panel_raised: c(0xFF, 0xFF, 0xFF, 0.98),
-            panel_hover: c(0xE8, 0xEE, 0xF8, 1.0),
+            bg: c(0xF1, 0xF4, 0xF9, 1.0),
+            panel: c(0xFF, 0xFF, 0xFF, 0.96),
+            panel_raised: c(0xFF, 0xFF, 0xFF, 1.0),
+            panel_hover: c(0xE7, 0xEE, 0xF8, 1.0),
             border: c(0x1E, 0x29, 0x3B, 0.14),
-            border_strong: c(0x3B, 0x82, 0xF6, 0.5),
-            text: c(0x0F, 0x16, 0x24, 1.0),
-            text_dim: c(0x3E, 0x4C, 0x63, 1.0),
-            text_faint: c(0x5A, 0x68, 0x7E, 1.0),
-            accent: c(0x25, 0x63, 0xEB, 1.0),
+            border_strong: c(0x2F, 0x7D, 0xF6, 0.55),
+            text: c(0x0E, 0x17, 0x26, 1.0),
+            text_dim: c(0x3E, 0x4E, 0x66, 1.0),
+            text_faint: c(0x60, 0x70, 0x86, 1.0),
+            accent: c(0x2F, 0x7D, 0xF6, 1.0),
             accent2: c(0x7C, 0x3A, 0xED, 1.0),
-            accent_soft: c(0x3B, 0x82, 0xF6, 0.12),
+            accent_soft: c(0x2F, 0x7D, 0xF6, 0.12),
             success: c(0x05, 0x9D, 0x6B, 1.0),
             warn: c(0xD9, 0x77, 0x06, 1.0),
             danger: c(0xDC, 0x26, 0x26, 1.0),
-            selected: c(0x3B, 0x82, 0xF6, 0.14),
-            input_bg: c(0xFF, 0xFF, 0xFF, 0.9),
-            overlay: c(0x1E, 0x29, 0x3B, 0.35),
+            selected: c(0x2F, 0x7D, 0xF6, 0.13),
+            input_bg: c(0xFF, 0xFF, 0xFF, 0.96),
+            overlay: c(0x1E, 0x29, 0x3B, 0.38),
         }
     }
     pub fn for_mode(dark: bool) -> Self {
@@ -330,6 +332,30 @@ pub fn plain_bg(bg: Color) -> impl Fn(&Theme) -> container::Style {
         background: Some(Background::Color(bg)),
         ..Default::default()
     }
+}
+
+/// Subtle vertical surface gradient used by header/status/detail chrome.
+pub fn panel_background(colors: Colors) -> Background {
+    Background::Gradient(iced::Gradient::Linear(
+        iced::gradient::Linear::new(std::f32::consts::FRAC_PI_2)
+            .add_stop(0.0, mix(colors.panel, Color::WHITE, 0.035))
+            .add_stop(1.0, colors.panel),
+    ))
+}
+
+/// Soft window background gradient (very slight depth, still calm).
+pub fn window_background(colors: Colors) -> Background {
+    let lum = 0.2126 * colors.bg.r + 0.7152 * colors.bg.g + 0.0722 * colors.bg.b;
+    let (top, bottom) = if lum < 0.35 {
+        (mix(colors.bg, Color::WHITE, 0.025), mix(colors.bg, Color::BLACK, 0.12))
+    } else {
+        (mix(colors.bg, Color::WHITE, 0.4), mix(colors.bg, Color::BLACK, 0.025))
+    };
+    Background::Gradient(iced::Gradient::Linear(
+        iced::gradient::Linear::new(std::f32::consts::FRAC_PI_2)
+            .add_stop(0.0, top)
+            .add_stop(1.0, bottom),
+    ))
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]

@@ -105,7 +105,7 @@ dependencies; `ffmpeg.exe` is used opportunistically for the media
 converters when found (PATH, next to `diffract.exe`, or FDM's bundled
 copy).
 
-**Installer (v0.1.1):** `setup.exe` installs per-user to
+**Installer (v0.2.0):** `setup.exe` installs per-user to
 `%LOCALAPPDATA%\Programs\Diffract\diffract.exe` (no admin rights),
 creates Desktop + Start Menu shortcuts, registers magnet/.torrent
 associations, adds an HKCU uninstall entry (Uninstall via Settings ▸
@@ -199,6 +199,11 @@ Settings ▸ Capture & Browser (applies after restart).
 A ready-made MV3 capture extension lives in
 [`scripts/browser-extension/`](scripts/browser-extension/README.md)
 (install via `chrome://extensions` → Developer mode → Load unpacked).
+For **Helium Browser** there is a dedicated Chromium MV3 extension in
+[`scripts/browser-extension-helium/`](scripts/browser-extension-helium/README.md):
+it auto-captures downloads at/above a configurable threshold (default
+**1 GB**, GB or MB) and starts them in Diffract automatically (toggle in
+the popup), with a right-click “Download with Diffract…” action.
 It cancels Chrome's own download **only after** Diffract confirms
 `{"captured":true}` (see capture rules below), forwards cookies and
 the file size, and adds a “Download with Diffract…” link context menu.

@@ -27,7 +27,7 @@ use dialogs::{AddTab, SettingsPage, txt, txt_dim, txtb};
 
 fn panel_bg(c: Colors) -> impl Fn(&iced::Theme) -> container::Style {
     move |_t: &iced::Theme| container::Style {
-        background: Some(iced::Background::Color(c.panel)),
+        background: Some(crate::theme::panel_background(c)),
         ..Default::default()
     }
 }
@@ -46,7 +46,10 @@ pub fn main_view<'a>(app: &'a App) -> Element<'a, Message> {
             .height(Length::Fill)
             .width(Length::Fill),
     )
-    .style(plain_bg(c.bg))
+    .style(move |_t: &iced::Theme| container::Style {
+        background: Some(crate::theme::window_background(c)),
+        ..Default::default()
+    })
     .width(Length::Fill)
     .height(Length::Fill);
 
@@ -170,7 +173,7 @@ fn header<'a>(app: &'a App, c: Colors) -> Element<'a, Message> {
         button(content)
             .on_press_maybe(if enabled { Some(msg) } else { None })
             .style(btn_style(c, variant))
-            .padding(if show_label { [8, 14] } else { [8, 10] })
+            .padding(if show_label { [6, 12] } else { [6, 9] })
             .into()
     };
     let icon_btn =
@@ -191,7 +194,7 @@ fn header<'a>(app: &'a App, c: Colors) -> Element<'a, Message> {
                     }
                     s
                 })
-                .padding([8, 10])
+                .padding([7, 9])
                 .into()
         };
     // Cached handle: re-decoding the PNG from bytes on every frame
@@ -248,7 +251,7 @@ fn header<'a>(app: &'a App, c: Colors) -> Element<'a, Message> {
                 Space::new().width(4.0),
                 tool(
                     "plus",
-                    "Add",
+                    "Add URL",
                     Message::OpenAddModal(AddTab::Url),
                     BtnVariant::Primary,
                     true,
@@ -301,6 +304,12 @@ fn header<'a>(app: &'a App, c: Colors) -> Element<'a, Message> {
                     .align_y(Alignment::Center),
                 ),
                 icon_btn(
+                    "gauge",
+                    Message::OpenSpeedLimit,
+                    app.effective_down_limit() > 0 || app.effective_up_limit() > 0,
+                    true
+                ),
+                icon_btn(
                     "calendar",
                     Message::OpenScheduler,
                     app.settings.scheduler.enabled,
@@ -309,10 +318,10 @@ fn header<'a>(app: &'a App, c: Colors) -> Element<'a, Message> {
                 icon_btn("gear", Message::OpenSettings, false, true),
                 info_btn,
             ]
-            .spacing(if compact { 5 } else { 8 })
+            .spacing(if compact { 5 } else { 7 })
             .align_y(Alignment::Center),
         )
-        .padding([8, 12])
+        .padding([6, 12])
         .style(panel_bg(c))
         .width(Length::Fill),
         dialogs::hr(c),
@@ -372,7 +381,7 @@ fn nav_row<'a>(
         let _ = dot;
         s
     })
-    .padding([7, 8])
+    .padding([5, 8])
     .width(Length::Fill)
     .into()
 }
@@ -520,7 +529,7 @@ fn sidebar<'a>(app: &'a App, c: Colors) -> Element<'a, Message> {
             Message::NavSelected(nav),
         ));
     }
-    col_items.push(Space::new().height(14.0).into());
+    col_items.push(Space::new().height(10.0).into());
     col_items.push(
         row![
             txtb("CATEGORIES", 12.0, c.text_faint),
@@ -584,7 +593,7 @@ fn sidebar<'a>(app: &'a App, c: Colors) -> Element<'a, Message> {
                 s.border.radius = 9.0.into();
                 s
             })
-            .padding([7, 8])
+            .padding([5, 8])
             .width(Length::Fill)
             .into(),
         );
@@ -600,7 +609,7 @@ fn sidebar<'a>(app: &'a App, c: Colors) -> Element<'a, Message> {
     }
     tags.sort();
     if !tags.is_empty() {
-        col_items.push(Space::new().height(14.0).into());
+        col_items.push(Space::new().height(10.0).into());
         col_items.push(txtb("TAGS", 12.0, c.text_faint).into());
         for t in &tags {
             let n = app.items.iter().filter(|i| i.tags.contains(t)).count();
@@ -636,7 +645,7 @@ fn sidebar<'a>(app: &'a App, c: Colors) -> Element<'a, Message> {
             .into(),
         );
     }
-    let inner = column(col_items).spacing(3).padding(10).width(Length::Fill);
+    let inner = column(col_items).spacing(2).padding(8).width(Length::Fill);
     row![
         vscroll(inner)
             .style(crate::theme::scrollable_style(c))
@@ -1169,9 +1178,9 @@ fn download_row<'a>(app: &'a App, item: &'a DownloadItem, c: Colors) -> Element<
     }
     cells.push(row_action_button(item, c, scale));
     let row_h = (if app.settings.compact_view {
-        34.0
+        30.0
     } else {
-        46.0
+        40.0
     }) * scale;
     let bg = if selected {
         mix(c.selected, c.panel, 0.25)
@@ -1221,9 +1230,9 @@ fn download_row<'a>(app: &'a App, item: &'a DownloadItem, c: Colors) -> Element<
 /// used for windowed rendering math. Must match download_row.
 fn row_pitch(app: &App) -> f32 {
     let row_h = (if app.settings.compact_view {
-        34.0
+        30.0
     } else {
-        46.0
+        40.0
     }) * ui_scale();
     row_h + 2.0
 }
@@ -1669,14 +1678,14 @@ fn general_tab<'a>(app: &'a App, item: &'a DownloadItem, c: Colors) -> Element<'
     vscroll(
         column![
             row![
-                column(left).spacing(4).width(Length::Fill),
-                column(right).spacing(4).width(Length::Fill),
+                column(left).spacing(3).width(Length::Fill),
+                column(right).spacing(3).width(Length::Fill),
             ]
             .spacing(24),
             actions,
         ]
-        .spacing(10)
-        .padding([10, 16]),
+        .spacing(8)
+        .padding([8, 14]),
     )
     .style(crate::theme::scrollable_style(c))
     .height(Length::Fill)

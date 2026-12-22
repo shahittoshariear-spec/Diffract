@@ -3555,6 +3555,22 @@ impl App {
         self.add_state.tab = tab;
         if !keep_url.trim().is_empty() && tab == AddTab::Url {
             self.add_state.url_editor = text_editor::Content::with_text(&keep_url);
+        } else if tab == AddTab::Url {
+            // FDM-style one-click flow: opening Add URL immediately uses a
+            // link that is already on the clipboard.
+            if let Some(text) = self.clipboard_get() {
+                let t = text.trim().to_string();
+                let looks = !t.is_empty()
+                    && !t.contains(char::is_whitespace)
+                    && (t.starts_with("http://")
+                        || t.starts_with("https://")
+                        || t.starts_with("ftp://")
+                        || t.to_ascii_lowercase().starts_with("magnet:?"));
+                if looks {
+                    self.last_auto_pasted = t.clone();
+                    self.add_state.url_editor = text_editor::Content::with_text(&t);
+                }
+            }
         }
         self.modal = Some(Modal::Add);
         self.modal_opened_at = Instant::now();
